@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kouhou
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kouhoupublicbriefing.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-kouhou")
+  (:iri-base "https://itonami.cloud/ns/kouhou-public-briefing#")
+
+  (class :kouhou-public-briefing/SourceRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:kouhou-public-briefing/DomainGovernedArtifact])
+    (:primary-key :kouhou-public-briefing/entityId)
+    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/sourceName :kouhou-public-briefing/sourceUrl :kouhou-public-briefing/sourceType :kouhou-public-briefing/countryCode :kouhou-public-briefing/isActive :kouhou-public-briefing/lastVerifiedAt])
+    (:invariant "A source must be verified as active before any raw ingest is permitted from it.")
+    (:meaning "governance"))
+
+  (class :kouhou-public-briefing/RawIngest
+    (:extends [:kotoba/Resource])
+    (:implements [:kouhou-public-briefing/DomainGovernedArtifact])
+    (:primary-key :kouhou-public-briefing/entityId)
+    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/ingestDate :kouhou-public-briefing/sourcePath :kouhou-public-briefing/contentHash :kouhou-public-briefing/byteSize :kouhou-public-briefing/isProcessed])
+    (:invariant "Every curated briefing must trace back to at least one raw ingest with a valid content hash.")
+    (:meaning "traceability"))
+
+  (class :kouhou-public-briefing/CuratedBriefing
+    (:extends [:kotoba/Resource])
+    (:implements [:kouhou-public-briefing/DomainGovernedArtifact])
+    (:primary-key :kouhou-public-briefing/entityId)
+    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/briefingDate :kouhou-public-briefing/title :kouhou-public-briefing/summaryText :kouhou-public-briefing/provenanceDid :kouhou-public-briefing/confidenceScore :kouhou-public-briefing/isPublished])
+    (:invariant "Ledger entries are append-only and cannot be modified or deleted once recorded.")
+    (:meaning "audit"))
+
+  (class :kouhou-public-briefing/LedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:kouhou-public-briefing/DomainGovernedArtifact])
+    (:primary-key :kouhou-public-briefing/entityId)
+    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/entryDate :kouhou-public-briefing/eventType :kouhou-public-briefing/actorDid :kouhou-public-briefing/signatureHash :kouhou-public-briefing/journalPath])
+    (:invariant "All curation and publication actions must be attributable to a valid DID in the RAD identity journal.")
+    (:meaning "identity"))
+
+  (class :kouhou-public-briefing/PublishedBriefing
+    (:extends [:kotoba/Resource])
+    (:implements [:kouhou-public-briefing/DomainGovernedArtifact])
+    (:primary-key :kouhou-public-briefing/entityId)
+    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/publicationDate :kouhou-public-briefing/collectionId :kouhou-public-briefing/platformUrl :kouhou-public-briefing/viewCount :kouhou-public-briefing/isArchived])
+    (:invariant "A curated briefing must preserve the factual content of the source without editorial distortion.")
+    (:meaning "quality"))
+
+  (relation :kouhou-public-briefing/sourceRegistryProvidesRawIngest
+    (:from :kouhou-public-briefing/SourceRegistry)
+    (:to :kouhou-public-briefing/RawIngest)
+    (:foreign-key :kouhou-public-briefing/entityId))
+
+  (relation :kouhou-public-briefing/rawIngestYieldsCuratedBriefing
+    (:from :kouhou-public-briefing/RawIngest)
+    (:to :kouhou-public-briefing/CuratedBriefing)
+    (:foreign-key :kouhou-public-briefing/entityId))
+
+  (relation :kouhou-public-briefing/curatedBriefingGeneratesLedgerEntry
+    (:from :kouhou-public-briefing/CuratedBriefing)
+    (:to :kouhou-public-briefing/LedgerEntry)
+    (:foreign-key :kouhou-public-briefing/entityId))
+
+  (relation :kouhou-public-briefing/curatedBriefingBecomesPublishedBriefing
+    (:from :kouhou-public-briefing/CuratedBriefing)
+    (:to :kouhou-public-briefing/PublishedBriefing)
+    (:foreign-key :kouhou-public-briefing/entityId))
+
+  (relation :kouhou-public-briefing/ledgerEntryAuthoredBySourceRegistry
+    (:from :kouhou-public-briefing/SourceRegistry)
+    (:to :kouhou-public-briefing/LedgerEntry)
+    (:foreign-key :kouhou-public-briefing/entityId))
+
+  (action :kouhou-public-briefing/register-source
+    (:target :kouhou-public-briefing/SourceRegistry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register a new public-sector or public-interest information source for ingestion."))
+
+  (action :kouhou-public-briefing/ingest-raw-document
+    (:target :kouhou-public-briefing/RawIngest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Fetch and store a raw document from a registered source, computing content hash for integrity."))
+
+  (action :kouhou-public-briefing/curate-briefing
+    (:target :kouhou-public-briefing/CuratedBriefing)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Produce a faithful summary from raw ingested content with full provenance and confidence scoring."))
+
+  (action :kouhou-public-briefing/publish-briefing
+    (:target :kouhou-public-briefing/PublishedBriefing)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publish a curated briefing to the social platform collection com.etzhayyim.apps.kouhou.publicBriefing."))
+
+  (action :kouhou-public-briefing/record-ledger-entry
+    (:target :kouhou-public-briefing/LedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Append an immutable event record to the RAD identity journal for audit and provenance tracking."))
+
+)
