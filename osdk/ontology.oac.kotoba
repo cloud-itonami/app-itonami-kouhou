@@ -6,51 +6,58 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kouhou")
   (:iri-base "https://itonami.cloud/ns/kouhou-public-briefing#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :kouhou-public-briefing/SourceRegistry
     (:extends [:kotoba/Resource])
-    (:implements [:kouhou-public-briefing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kouhou-public-briefing/entityId)
-    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/sourceName :kouhou-public-briefing/sourceUrl :kouhou-public-briefing/sourceType :kouhou-public-briefing/countryCode :kouhou-public-briefing/isActive :kouhou-public-briefing/lastVerifiedAt])
-    (:invariant "A source must be verified as active before any raw ingest is permitted from it.")
+    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/sourceUrl :kouhou-public-briefing/sourceType :kouhou-public-briefing/trustLevel :kouhou-public-briefing/registeredAt])
+    (:invariant "A SourceRegistry must have trustLevel in {verified, provisional, unverified} and egressPermitted must be explicitly set before any RawIngest")
     (:meaning "governance"))
 
   (class :kouhou-public-briefing/RawIngest
     (:extends [:kotoba/Resource])
-    (:implements [:kouhou-public-briefing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kouhou-public-briefing/entityId)
-    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/ingestDate :kouhou-public-briefing/sourcePath :kouhou-public-briefing/contentHash :kouhou-public-briefing/byteSize :kouhou-public-briefing/isProcessed])
-    (:invariant "Every curated briefing must trace back to at least one raw ingest with a valid content hash.")
-    (:meaning "traceability"))
+    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/contentDigest :kouhou-public-briefing/fetchedAt :kouhou-public-briefing/byteCount :kouhou-public-briefing/isAdmitted])
+    (:invariant "Every CuratedBriefing must carry a provenanceDigest that matches the contentDigest of its originating RawIngest, ensuring traceable lineage.")
+    (:meaning "auditability"))
 
   (class :kouhou-public-briefing/CuratedBriefing
     (:extends [:kotoba/Resource])
-    (:implements [:kouhou-public-briefing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kouhou-public-briefing/entityId)
-    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/briefingDate :kouhou-public-briefing/title :kouhou-public-briefing/summaryText :kouhou-public-briefing/provenanceDid :kouhou-public-briefing/confidenceScore :kouhou-public-briefing/isPublished])
-    (:invariant "Ledger entries are append-only and cannot be modified or deleted once recorded.")
-    (:meaning "audit"))
-
-  (class :kouhou-public-briefing/LedgerEntry
-    (:extends [:kotoba/Resource])
-    (:implements [:kouhou-public-briefing/DomainGovernedArtifact])
-    (:primary-key :kouhou-public-briefing/entityId)
-    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/entryDate :kouhou-public-briefing/eventType :kouhou-public-briefing/actorDid :kouhou-public-briefing/signatureHash :kouhou-public-briefing/journalPath])
-    (:invariant "All curation and publication actions must be attributable to a valid DID in the RAD identity journal.")
-    (:meaning "identity"))
+    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/summaryText :kouhou-public-briefing/provenanceDigest :kouhou-public-briefing/curatedAt :kouhou-public-briefing/confidenceScore])
+    (:invariant "LedgerEntry.isImmutable must be true once recorded; digestChain must reference the entityId of the immediately preceding entry to maintain h")
+    (:meaning "integrity"))
 
   (class :kouhou-public-briefing/PublishedBriefing
     (:extends [:kotoba/Resource])
-    (:implements [:kouhou-public-briefing/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :kouhou-public-briefing/entityId)
-    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/publicationDate :kouhou-public-briefing/collectionId :kouhou-public-briefing/platformUrl :kouhou-public-briefing/viewCount :kouhou-public-briefing/isArchived])
-    (:invariant "A curated briefing must preserve the factual content of the source without editorial distortion.")
-    (:meaning "quality"))
+    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/didIdentifier :kouhou-public-briefing/publishedAt :kouhou-public-briefing/collectionId :kouhou-public-briefing/isPublic])
+    (:invariant "A PublishedBriefing can only be created from a CuratedBriefing whose validationDigest is non-null, enforcing VALIDATE_AND_EXECUTE admission.")
+    (:meaning "access-control"))
 
-  (relation :kouhou-public-briefing/sourceRegistryProvidesRawIngest
+  (class :kouhou-public-briefing/LedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kouhou-public-briefing/entityId)
+    (:required [:kouhou-public-briefing/entityId :kouhou-public-briefing/actionType :kouhou-public-briefing/recordedAt :kouhou-public-briefing/digestChain :kouhou-public-briefing/isImmutable])
+    (:invariant "No RawIngest may be created for a SourceRegistry where egressPermitted is false, enforcing ADR-2608130100 green-cross posture.")
+    (:meaning "security"))
+
+  (relation :kouhou-public-briefing/sourceRegistryHasRawIngest
     (:from :kouhou-public-briefing/SourceRegistry)
     (:to :kouhou-public-briefing/RawIngest)
     (:foreign-key :kouhou-public-briefing/entityId))
@@ -60,49 +67,61 @@
     (:to :kouhou-public-briefing/CuratedBriefing)
     (:foreign-key :kouhou-public-briefing/entityId))
 
-  (relation :kouhou-public-briefing/curatedBriefingGeneratesLedgerEntry
-    (:from :kouhou-public-briefing/CuratedBriefing)
-    (:to :kouhou-public-briefing/LedgerEntry)
-    (:foreign-key :kouhou-public-briefing/entityId))
-
   (relation :kouhou-public-briefing/curatedBriefingBecomesPublishedBriefing
     (:from :kouhou-public-briefing/CuratedBriefing)
     (:to :kouhou-public-briefing/PublishedBriefing)
     (:foreign-key :kouhou-public-briefing/entityId))
 
-  (relation :kouhou-public-briefing/ledgerEntryAuthoredBySourceRegistry
+  (relation :kouhou-public-briefing/publishedBriefingRecordedInLedger
+    (:from :kouhou-public-briefing/PublishedBriefing)
+    (:to :kouhou-public-briefing/LedgerEntry)
+    (:foreign-key :kouhou-public-briefing/entityId))
+
+  (relation :kouhou-public-briefing/sourceRegistryAuditedByLedger
     (:from :kouhou-public-briefing/SourceRegistry)
     (:to :kouhou-public-briefing/LedgerEntry)
     (:foreign-key :kouhou-public-briefing/entityId))
+
+  (cross-relation :kouhou-public-briefing/kouhouPublicBriefingToRepositoryAnchor
+    (:from :kouhou-public-briefing/SourceRegistry)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kouhou-public-briefing/repositoryAnchorId))
+
+  (cross-relation :kouhou-public-briefing/kouhouPublicBriefingToCanonicalParent
+    (:from :kouhou-public-briefing/SourceRegistry)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kouhou-public-briefing/canonicalTargetId))
 
   (action :kouhou-public-briefing/register-source
     (:target :kouhou-public-briefing/SourceRegistry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new public-sector or public-interest information source for ingestion."))
+    (:meaning "Register a new public-sector or public-interest information source with trust classification and egress posture."))
 
   (action :kouhou-public-briefing/ingest-raw-document
     (:target :kouhou-public-briefing/RawIngest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Fetch and store a raw document from a registered source, computing content hash for integrity."))
+    (:meaning "Fetch and store an immutable snapshot from a registered source, computing content digest and byte count."))
 
   (action :kouhou-public-briefing/curate-briefing
     (:target :kouhou-public-briefing/CuratedBriefing)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Produce a faithful summary from raw ingested content with full provenance and confidence scoring."))
+    (:meaning "Produce a faithful summary from raw ingest with provenance digest and editorial confidence scoring."))
 
   (action :kouhou-public-briefing/publish-briefing
     (:target :kouhou-public-briefing/PublishedBriefing)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Publish a curated briefing to the social platform collection com.etzhayyim.apps.kouhou.publicBriefing."))
+    (:meaning "Publish a curated briefing to the target collection with DID identity binding and distribution metadata."))
 
   (action :kouhou-public-briefing/record-ledger-entry
     (:target :kouhou-public-briefing/LedgerEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Append an immutable event record to the RAD identity journal for audit and provenance tracking."))
+    (:meaning "Append an immutable audit trail entry with digest chain linking to the previous entry."))
 
 )

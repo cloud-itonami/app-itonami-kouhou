@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CuratedBriefing } from './CuratedBriefing.js';
+import type { PublishedBriefing } from './PublishedBriefing.js';
 import type { SourceRegistry } from './SourceRegistry.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,21 +18,23 @@ import type {
 
 export namespace LedgerEntry {
   export type PropertyKeys =
-    | 'actorDid'
+    | 'actionType'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'digestChain'
     | 'egressPermitted'
     | 'entityId'
-    | 'entryDate'
-    | 'eventType'
     | 'executionMode'
     | 'governanceStatus'
-    | 'journalPath'
-    | 'signatureHash'
+    | 'isImmutable'
+    | 'ontologyVerificationState'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly curatedBriefing: $SingleLinkAccessor<CuratedBriefing>;
+    readonly publishedBriefing: $SingleLinkAccessor<PublishedBriefing>;
     readonly sourceRegistry: $SingleLinkAccessor<SourceRegistry>;
   }
 
@@ -40,15 +42,27 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'ActorDid'
+     *   display name: 'ActionType'
      */
-    readonly actorDid: $PropType['string'] | undefined;
+    readonly actionType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DigestChain'
+     */
+    readonly digestChain: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,18 +78,6 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntryDate'
-     */
-    readonly entryDate: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EventType'
-     */
-    readonly eventType: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -88,15 +90,27 @@ export namespace LedgerEntry {
     /**
      *   property status: active
      *
-     *   display name: 'JournalPath'
+     *   display name: 'IsImmutable'
      */
-    readonly journalPath: $PropType['string'] | undefined;
+    readonly isImmutable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignatureHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly signatureHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordedAt'
+     */
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     strictProps: LedgerEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'LedgerEntry';
-    description: 'An immutable, append-only record in the RAD identity journal tracking curation and publication events.';
+    description: 'Immutable audit trail entry recording state transitions and governance decisions.';
     displayName: 'Ledger Entry';
     icon: {
       type: 'blueprint';
@@ -148,13 +162,13 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      curatedBriefing: $ObjectMetadata.Link<CuratedBriefing, false>;
+      publishedBriefing: $ObjectMetadata.Link<PublishedBriefing, false>;
       sourceRegistry: $ObjectMetadata.Link<SourceRegistry, false>;
     };
     pluralDisplayName: '';
@@ -164,15 +178,27 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActorDid'
+       *   display name: 'ActionType'
        */
-      actorDid: $PropertyDef<'string', 'nullable', 'single'>;
+      actionType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DigestChain'
+       */
+      digestChain: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,18 +214,6 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryDate'
-       */
-      entryDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EventType'
-       */
-      eventType: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -212,15 +226,27 @@ export interface LedgerEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JournalPath'
+       *   display name: 'IsImmutable'
        */
-      journalPath: $PropertyDef<'string', 'nullable', 'single'>;
+      isImmutable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignatureHash'
+       *   display name: 'OntologyVerificationState'
        */
-      signatureHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordedAt'
+       */
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
