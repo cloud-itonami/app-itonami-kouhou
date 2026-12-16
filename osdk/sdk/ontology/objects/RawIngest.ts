@@ -18,16 +18,18 @@ import type {
 
 export namespace RawIngest {
   export type PropertyKeys =
-    | 'byteSize'
-    | 'contentHash'
+    | 'byteCount'
+    | 'canonicalTargetId'
+    | 'contentDigest'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'fetchedAt'
     | 'governanceStatus'
-    | 'ingestDate'
-    | 'isProcessed'
-    | 'sourcePath'
+    | 'isAdmitted'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -40,15 +42,21 @@ export namespace RawIngest {
     /**
      *   property status: active
      *
-     *   display name: 'ByteSize'
+     *   display name: 'ByteCount'
      */
-    readonly byteSize: $PropType['integer'] | undefined;
+    readonly byteCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ContentHash'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contentHash: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentDigest'
+     */
+    readonly contentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +84,33 @@ export namespace RawIngest {
     /**
      *   property status: active
      *
+     *   display name: 'FetchedAt'
+     */
+    readonly fetchedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IngestDate'
+     *   display name: 'IsAdmitted'
      */
-    readonly ingestDate: $PropType['timestamp'] | undefined;
+    readonly isAdmitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsProcessed'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isProcessed: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourcePath'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourcePath: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface RawIngest extends $ObjectTypeDefinition {
     strictProps: RawIngest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RawIngest';
-    description: 'A raw, unprocessed document fetched from a registered source, preserving original structure and provenance.';
+    description: 'Immutable snapshot of a fetched document from a registered source, preserving original payload and digest.';
     displayName: 'Raw Ingest';
     icon: {
       type: 'blueprint';
@@ -148,10 +162,10 @@ export interface RawIngest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       curatedBriefings: $ObjectMetadata.Link<CuratedBriefing, true>;
@@ -164,15 +178,21 @@ export interface RawIngest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ByteSize'
+       *   display name: 'ByteCount'
        */
-      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      byteCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ContentHash'
+       *   display name: 'CanonicalTargetId'
        */
-      contentHash: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentDigest'
+       */
+      contentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +220,33 @@ export interface RawIngest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FetchedAt'
+       */
+      fetchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IngestDate'
+       *   display name: 'IsAdmitted'
        */
-      ingestDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isAdmitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsProcessed'
+       *   display name: 'OntologyVerificationState'
        */
-      isProcessed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourcePath'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourcePath: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

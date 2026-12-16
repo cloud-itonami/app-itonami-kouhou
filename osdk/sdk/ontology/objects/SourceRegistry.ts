@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RawIngest } from './RawIngest.js';
 import type { LedgerEntry } from './LedgerEntry.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +20,35 @@ import type {
 
 export namespace SourceRegistry {
   export type PropertyKeys =
-    | 'countryCode'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastVerifiedAt'
-    | 'sourceName'
+    | 'ontologyVerificationState'
+    | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'sourceType'
     | 'sourceUrl'
+    | 'trustLevel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly ledgerEntries: LedgerEntry.ObjectSet;
     readonly rawIngests: RawIngest.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CountryCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly countryCode: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,21 +82,21 @@ export namespace SourceRegistry {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'RegisteredAt'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly registeredAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceName'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceName: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,6 +109,12 @@ export namespace SourceRegistry {
      *   display name: 'SourceUrl'
      */
     readonly sourceUrl: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TrustLevel'
+     */
+    readonly trustLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +157,7 @@ export interface SourceRegistry extends $ObjectTypeDefinition {
     strictProps: SourceRegistry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SourceRegistry';
-    description: 'A registered public-sector or public-interest information source from which briefings are ingested.';
+    description: 'Registered public-sector or public-interest information source with fetch configuration and trust posture.';
     displayName: 'Source Registry';
     icon: {
       type: 'blueprint';
@@ -155,14 +166,16 @@ export interface SourceRegistry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       ledgerEntries: $ObjectMetadata.Link<LedgerEntry, true>;
       rawIngests: $ObjectMetadata.Link<RawIngest, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +184,9 @@ export interface SourceRegistry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CountryCode'
+       *   display name: 'CanonicalTargetId'
        */
-      countryCode: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,21 +220,21 @@ export interface SourceRegistry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'RegisteredAt'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceName'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceName: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,6 +247,12 @@ export interface SourceRegistry extends $ObjectTypeDefinition {
        *   display name: 'SourceUrl'
        */
       sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TrustLevel'
+       */
+      trustLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

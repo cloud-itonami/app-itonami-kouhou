@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace curateBriefing {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    briefingDate: {
-      displayName: 'BriefingDate';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     confidenceScore: {
       displayName: 'ConfidenceScore';
@@ -25,6 +25,12 @@ export namespace curateBriefing {
     };
     createdAt: {
       displayName: 'CreatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    curatedAt: {
+      displayName: 'CuratedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -53,26 +59,26 @@ export namespace curateBriefing {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    provenanceDid: {
-      displayName: 'ProvenanceDid';
+    provenanceDigest: {
+      displayName: 'ProvenanceDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
     summaryText: {
       displayName: 'SummaryText';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    title: {
-      displayName: 'Title';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,14 +98,16 @@ export namespace curateBriefing {
   };
 
   /**
-   * Produce a faithful summary from raw ingested content with full provenance and confidence scoring.
+   * Produce a faithful summary from raw ingest with provenance digest and editorial confidence scoring.
    */
   export interface Params {
-    readonly briefingDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly confidenceScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly curatedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -109,13 +117,13 @@ export namespace curateBriefing {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly provenanceDid?: ActionParam.PrimitiveType<'string'> | null;
+    readonly provenanceDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly summaryText: ActionParam.PrimitiveType<'string'>;
-
-    readonly title: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace curateBriefing {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Produce a faithful summary from raw ingested content with full provenance and confidence scoring.
+     * Produce a faithful summary from raw ingest with provenance digest and editorial confidence scoring.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: curateBriefing.Params,
@@ -140,30 +148,31 @@ export namespace curateBriefing {
 }
 
 /**
- * Produce a faithful summary from raw ingested content with full provenance and confidence scoring.
+ * Produce a faithful summary from raw ingest with provenance digest and editorial confidence scoring.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} briefingDate
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"double">} [confidenceScore]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} curatedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} [provenanceDid]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} provenanceDigest
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} summaryText
- * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface curateBriefing extends ActionDefinition<curateBriefing.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'curateBriefing';
-    description: 'Produce a faithful summary from raw ingested content with full provenance and confidence scoring.';
+    description: 'Produce a faithful summary from raw ingest with provenance digest and editorial confidence scoring.';
     displayName: 'Curate Briefing';
     modifiedEntities: {
       CuratedBriefing: {

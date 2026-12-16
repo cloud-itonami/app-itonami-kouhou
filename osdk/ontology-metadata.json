@@ -2,7 +2,7 @@
   "actionTypes": {
     "curate-briefing": {
       "apiName": "curate-briefing",
-      "description": "Produce a faithful summary from raw ingested content with full provenance and confidence scoring.",
+      "description": "Produce a faithful summary from raw ingest with provenance digest and editorial confidence scoring.",
       "displayName": "Curate Briefing",
       "operations": [
         {
@@ -11,13 +11,13 @@
         }
       ],
       "parameters": {
-        "briefingDate": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BriefingDate",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "confidenceScore": {
@@ -35,6 +35,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "curatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CuratedAt",
           "required": true,
           "typeClasses": []
         },
@@ -118,21 +127,30 @@
             }
           }
         },
-        "isPublished": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublished",
-          "required": false,
-          "typeClasses": []
-        },
-        "provenanceDid": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ProvenanceDid",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "provenanceDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ProvenanceDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -142,15 +160,6 @@
           },
           "description": "",
           "displayName": "SummaryText",
-          "required": true,
-          "typeClasses": []
-        },
-        "title": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "Title",
           "required": true,
           "typeClasses": []
         },
@@ -178,7 +187,7 @@
     },
     "ingest-raw-document": {
       "apiName": "ingest-raw-document",
-      "description": "Fetch and store a raw document from a registered source, computing content hash for integrity.",
+      "description": "Fetch and store an immutable snapshot from a registered source, computing content digest and byte count.",
       "displayName": "Ingest Raw Document",
       "operations": [
         {
@@ -187,21 +196,30 @@
         }
       ],
       "parameters": {
-        "byteSize": {
+        "byteCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "ByteSize",
-          "required": false,
+          "displayName": "ByteCount",
+          "required": true,
           "typeClasses": []
         },
-        "contentHash": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContentHash",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "contentDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContentDigest",
           "required": true,
           "typeClasses": []
         },
@@ -259,6 +277,15 @@
             }
           }
         },
+        "fetchedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "FetchedAt",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -294,31 +321,31 @@
             }
           }
         },
-        "ingestDate": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "IngestDate",
-          "required": true,
-          "typeClasses": []
-        },
-        "isProcessed": {
+        "isAdmitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsProcessed",
+          "displayName": "IsAdmitted",
           "required": false,
           "typeClasses": []
         },
-        "sourcePath": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourcePath",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -345,7 +372,7 @@
     },
     "publish-briefing": {
       "apiName": "publish-briefing",
-      "description": "Publish a curated briefing to the social platform collection com.etzhayyim.apps.kouhou.publicBriefing.",
+      "description": "Publish a curated briefing to the target collection with DID identity binding and distribution metadata.",
       "displayName": "Publish Briefing",
       "operations": [
         {
@@ -354,6 +381,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "collectionId": {
           "dataType": {
             "type": "string"
@@ -369,6 +405,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "didIdentifier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DidIdentifier",
           "required": true,
           "typeClasses": []
         },
@@ -452,31 +497,40 @@
             }
           }
         },
-        "isArchived": {
+        "isPublic": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsArchived",
+          "displayName": "IsPublic",
           "required": false,
           "typeClasses": []
         },
-        "platformUrl": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PlatformUrl",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "publicationDate": {
+        "publishedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "PublicationDate",
+          "displayName": "PublishedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -496,15 +550,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "viewCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ViewCount",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.publish-briefing",
@@ -512,7 +557,7 @@
     },
     "record-ledger-entry": {
       "apiName": "record-ledger-entry",
-      "description": "Append an immutable event record to the RAD identity journal for audit and provenance tracking.",
+      "description": "Append an immutable audit trail entry with digest chain linking to the previous entry.",
       "displayName": "Record Ledger Entry",
       "operations": [
         {
@@ -521,13 +566,22 @@
         }
       ],
       "parameters": {
-        "actorDid": {
+        "actionType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorDid",
+          "displayName": "ActionType",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -536,6 +590,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "digestChain": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DigestChain",
           "required": true,
           "typeClasses": []
         },
@@ -554,24 +617,6 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "entryDate": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EntryDate",
-          "required": true,
-          "typeClasses": []
-        },
-        "eventType": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EventType",
           "required": true,
           "typeClasses": []
         },
@@ -637,21 +682,39 @@
             }
           }
         },
-        "journalPath": {
+        "isImmutable": {
           "dataType": {
-            "type": "string"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "JournalPath",
+          "displayName": "IsImmutable",
           "required": false,
           "typeClasses": []
         },
-        "signatureHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SignatureHash",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "recordedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RecordedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -679,7 +742,7 @@
     },
     "register-source": {
       "apiName": "register-source",
-      "description": "Register a new public-sector or public-interest information source for ingestion.",
+      "description": "Register a new public-sector or public-interest information source with trust classification and egress posture.",
       "displayName": "Register Source",
       "operations": [
         {
@@ -688,12 +751,12 @@
         }
       ],
       "parameters": {
-        "countryCode": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CountryCode",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -786,31 +849,31 @@
             }
           }
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastVerifiedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastVerifiedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "sourceName": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceName",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registeredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "sourceType": {
@@ -828,6 +891,15 @@
           },
           "description": "",
           "displayName": "SourceUrl",
+          "required": true,
+          "typeClasses": []
+        },
+        "trustLevel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TrustLevel",
           "required": true,
           "typeClasses": []
         },
@@ -856,117 +928,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kouhou under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CuratedBriefing": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -984,14 +1048,6 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "ledgerEntries",
-          "cardinality": "MANY",
-          "displayName": "ledgerEntries",
-          "linkTypeRid": "ri.CuratedBriefing.curated-briefing-generates-ledger-entry.LedgerEntry",
-          "objectTypeApiName": "LedgerEntry",
-          "status": "ACTIVE"
-        },
-        {
           "apiName": "publishedBriefings",
           "cardinality": "MANY",
           "displayName": "publishedBriefings",
@@ -1004,7 +1060,7 @@
         "aliases": [],
         "apiName": "CuratedBriefing",
         "datasources": [],
-        "description": "A faithful summary of ingested public-sector information with full provenance tracking.",
+        "description": "Faithful summary of ingested content with provenance annotations and editorial curation metadata.",
         "displayName": "Curated Briefing",
         "icon": {
           "color": "#2D72D2",
@@ -1014,12 +1070,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "briefingDate": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "BriefingDate",
-            "rid": "ri.CuratedBriefing.briefingDate",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CuratedBriefing.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1044,6 +1100,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.CuratedBriefing.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "curatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CuratedAt",
+            "rid": "ri.CuratedBriefing.curatedAt",
             "status": {
               "type": "active"
             },
@@ -1098,24 +1166,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.CuratedBriefing.isPublished",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CuratedBriefing.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "provenanceDid": {
+          "provenanceDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProvenanceDid",
-            "rid": "ri.CuratedBriefing.provenanceDid",
+            "displayName": "ProvenanceDigest",
+            "rid": "ri.CuratedBriefing.provenanceDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CuratedBriefing.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1128,18 +1208,6 @@
             },
             "displayName": "SummaryText",
             "rid": "ri.CuratedBriefing.summaryText",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "title": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Title",
-            "rid": "ri.CuratedBriefing.title",
             "status": {
               "type": "active"
             },
@@ -1180,7 +1248,7 @@
     "LedgerEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1189,12 +1257,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "curatedBriefing",
+          "apiName": "publishedBriefing",
           "cardinality": "ONE",
-          "displayName": "curatedBriefing",
+          "displayName": "publishedBriefing",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CuratedBriefing.curated-briefing-generates-ledger-entry.LedgerEntry",
-          "objectTypeApiName": "CuratedBriefing",
+          "linkTypeRid": "ri.PublishedBriefing.published-briefing-recorded-in-ledger.LedgerEntry",
+          "objectTypeApiName": "PublishedBriefing",
           "status": "ACTIVE"
         },
         {
@@ -1202,7 +1270,7 @@
           "cardinality": "ONE",
           "displayName": "sourceRegistry",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SourceRegistry.ledger-entry-authored-by-source-registry.LedgerEntry",
+          "linkTypeRid": "ri.SourceRegistry.source-registry-audited-by-ledger.LedgerEntry",
           "objectTypeApiName": "SourceRegistry",
           "status": "ACTIVE"
         }
@@ -1211,7 +1279,7 @@
         "aliases": [],
         "apiName": "LedgerEntry",
         "datasources": [],
-        "description": "An immutable, append-only record in the RAD identity journal tracking curation and publication events.",
+        "description": "Immutable audit trail entry recording state transitions and governance decisions.",
         "displayName": "Ledger Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1221,12 +1289,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "actorDid": {
+          "actionType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorDid",
-            "rid": "ri.LedgerEntry.actorDid",
+            "displayName": "ActionType",
+            "rid": "ri.LedgerEntry.actionType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.LedgerEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1239,6 +1319,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.LedgerEntry.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "digestChain": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DigestChain",
+            "rid": "ri.LedgerEntry.digestChain",
             "status": {
               "type": "active"
             },
@@ -1269,30 +1361,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryDate": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EntryDate",
-            "rid": "ri.LedgerEntry.entryDate",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "eventType": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EventType",
-            "rid": "ri.LedgerEntry.eventType",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1317,24 +1385,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "journalPath": {
+          "isImmutable": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "JournalPath",
-            "rid": "ri.LedgerEntry.journalPath",
+            "displayName": "IsImmutable",
+            "rid": "ri.LedgerEntry.isImmutable",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signatureHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SignatureHash",
-            "rid": "ri.LedgerEntry.signatureHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.LedgerEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RecordedAt",
+            "rid": "ri.LedgerEntry.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.LedgerEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1375,7 +1467,7 @@
     "PublishedBriefing": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1391,13 +1483,21 @@
           "linkTypeRid": "ri.CuratedBriefing.curated-briefing-becomes-published-briefing.PublishedBriefing",
           "objectTypeApiName": "CuratedBriefing",
           "status": "ACTIVE"
+        },
+        {
+          "apiName": "ledgerEntries",
+          "cardinality": "MANY",
+          "displayName": "ledgerEntries",
+          "linkTypeRid": "ri.PublishedBriefing.published-briefing-recorded-in-ledger.LedgerEntry",
+          "objectTypeApiName": "LedgerEntry",
+          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "PublishedBriefing",
         "datasources": [],
-        "description": "A briefing that has been published to the social platform app-aozora in the collection com.etzhayyim.apps.kouhou.publicBriefing.",
+        "description": "Final published social briefing record with DID identity and distribution metadata.",
         "displayName": "Published Briefing",
         "icon": {
           "color": "#2D72D2",
@@ -1407,6 +1507,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PublishedBriefing.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "collectionId": {
             "dataType": {
               "type": "string"
@@ -1425,6 +1537,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.PublishedBriefing.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "didIdentifier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DidIdentifier",
+            "rid": "ri.PublishedBriefing.didIdentifier",
             "status": {
               "type": "active"
             },
@@ -1479,36 +1603,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isArchived": {
+          "isPublic": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsArchived",
-            "rid": "ri.PublishedBriefing.isArchived",
+            "displayName": "IsPublic",
+            "rid": "ri.PublishedBriefing.isPublic",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "platformUrl": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PlatformUrl",
-            "rid": "ri.PublishedBriefing.platformUrl",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PublishedBriefing.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publicationDate": {
+          "publishedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "PublicationDate",
-            "rid": "ri.PublishedBriefing.publicationDate",
+            "displayName": "PublishedAt",
+            "rid": "ri.PublishedBriefing.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PublishedBriefing.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1538,18 +1674,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "viewCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "ViewCount",
-            "rid": "ri.PublishedBriefing.viewCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.PublishedBriefing",
@@ -1561,7 +1685,7 @@
     "RawIngest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1574,7 +1698,7 @@
           "cardinality": "ONE",
           "displayName": "sourceRegistry",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SourceRegistry.source-registry-provides-raw-ingest.RawIngest",
+          "linkTypeRid": "ri.SourceRegistry.source-registry-has-raw-ingest.RawIngest",
           "objectTypeApiName": "SourceRegistry",
           "status": "ACTIVE"
         },
@@ -1591,7 +1715,7 @@
         "aliases": [],
         "apiName": "RawIngest",
         "datasources": [],
-        "description": "A raw, unprocessed document fetched from a registered source, preserving original structure and provenance.",
+        "description": "Immutable snapshot of a fetched document from a registered source, preserving original payload and digest.",
         "displayName": "Raw Ingest",
         "icon": {
           "color": "#2D72D2",
@@ -1601,24 +1725,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "byteSize": {
+          "byteCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ByteSize",
-            "rid": "ri.RawIngest.byteSize",
+            "displayName": "ByteCount",
+            "rid": "ri.RawIngest.byteCount",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "contentHash": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContentHash",
-            "rid": "ri.RawIngest.contentHash",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RawIngest.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contentDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContentDigest",
+            "rid": "ri.RawIngest.contentDigest",
             "status": {
               "type": "active"
             },
@@ -1673,6 +1809,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "fetchedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "FetchedAt",
+            "rid": "ri.RawIngest.fetchedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1685,36 +1833,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ingestDate": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "IngestDate",
-            "rid": "ri.RawIngest.ingestDate",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isProcessed": {
+          "isAdmitted": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsProcessed",
-            "rid": "ri.RawIngest.isProcessed",
+            "displayName": "IsAdmitted",
+            "rid": "ri.RawIngest.isAdmitted",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourcePath": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourcePath",
-            "rid": "ri.RawIngest.sourcePath",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RawIngest.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RawIngest.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1755,7 +1903,7 @@
     "SourceRegistry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1767,7 +1915,7 @@
           "apiName": "rawIngests",
           "cardinality": "MANY",
           "displayName": "rawIngests",
-          "linkTypeRid": "ri.SourceRegistry.source-registry-provides-raw-ingest.RawIngest",
+          "linkTypeRid": "ri.SourceRegistry.source-registry-has-raw-ingest.RawIngest",
           "objectTypeApiName": "RawIngest",
           "status": "ACTIVE"
         },
@@ -1775,8 +1923,26 @@
           "apiName": "ledgerEntries",
           "cardinality": "MANY",
           "displayName": "ledgerEntries",
-          "linkTypeRid": "ri.SourceRegistry.ledger-entry-authored-by-source-registry.LedgerEntry",
+          "linkTypeRid": "ri.SourceRegistry.source-registry-audited-by-ledger.LedgerEntry",
           "objectTypeApiName": "LedgerEntry",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kouhou-public-briefing-to-repository-anchor.SourceRegistry",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kouhou-public-briefing-to-canonical-parent.SourceRegistry",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1784,7 +1950,7 @@
         "aliases": [],
         "apiName": "SourceRegistry",
         "datasources": [],
-        "description": "A registered public-sector or public-interest information source from which briefings are ingested.",
+        "description": "Registered public-sector or public-interest information source with fetch configuration and trust posture.",
         "displayName": "Source Registry",
         "icon": {
           "color": "#2D72D2",
@@ -1794,12 +1960,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "countryCode": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CountryCode",
-            "rid": "ri.SourceRegistry.countryCode",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SourceRegistry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1866,36 +2032,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.SourceRegistry.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastVerifiedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "LastVerifiedAt",
-            "rid": "ri.SourceRegistry.lastVerifiedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sourceName": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceName",
-            "rid": "ri.SourceRegistry.sourceName",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SourceRegistry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registeredAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegisteredAt",
+            "rid": "ri.SourceRegistry.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SourceRegistry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1920,6 +2086,18 @@
             },
             "displayName": "SourceUrl",
             "rid": "ri.SourceRegistry.sourceUrl",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "trustLevel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TrustLevel",
+            "rid": "ri.SourceRegistry.trustLevel",
             "status": {
               "type": "active"
             },
@@ -1956,54 +2134,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kouhouPublicBriefingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kouhouPublicBriefingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kouhou-public-briefing-to-repository-anchor.SourceRegistry",
+          "objectTypeApiName": "SourceRegistry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kouhouPublicBriefingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kouhouPublicBriefingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kouhou-public-briefing-to-canonical-parent.SourceRegistry",
+          "objectTypeApiName": "SourceRegistry",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKouhou",
-    "description": "Ontology for ingesting, curating, and publishing public-sector information briefings from registered government and public-interest sources.",
+    "description": "Ontology for ingesting, curating, and publishing public-sector information briefings with provenance tracking and ledger-backed audit trails.",
     "displayName": "Kouhou Public Briefing Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kouhou-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RawIngest } from './RawIngest.js';
-import type { LedgerEntry } from './LedgerEntry.js';
 import type { PublishedBriefing } from './PublishedBriefing.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,22 +18,22 @@ import type {
 
 export namespace CuratedBriefing {
   export type PropertyKeys =
-    | 'briefingDate'
+    | 'canonicalTargetId'
     | 'confidenceScore'
     | 'createdAt'
+    | 'curatedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'provenanceDid'
+    | 'ontologyVerificationState'
+    | 'provenanceDigest'
+    | 'repositoryAnchorId'
     | 'summaryText'
-    | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ledgerEntries: LedgerEntry.ObjectSet;
     readonly publishedBriefings: PublishedBriefing.ObjectSet;
     readonly rawIngest: $SingleLinkAccessor<RawIngest>;
   }
@@ -43,9 +42,9 @@ export namespace CuratedBriefing {
     /**
      *   property status: active
      *
-     *   display name: 'BriefingDate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly briefingDate: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,6 +57,12 @@ export namespace CuratedBriefing {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CuratedAt'
+     */
+    readonly curatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -85,27 +90,27 @@ export namespace CuratedBriefing {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvenanceDid'
+     *   display name: 'ProvenanceDigest'
      */
-    readonly provenanceDid: $PropType['string'] | undefined;
+    readonly provenanceDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SummaryText'
      */
     readonly summaryText: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'Title'
-     */
-    readonly title: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +153,7 @@ export interface CuratedBriefing extends $ObjectTypeDefinition {
     strictProps: CuratedBriefing.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CuratedBriefing';
-    description: 'A faithful summary of ingested public-sector information with full provenance tracking.';
+    description: 'Faithful summary of ingested content with provenance annotations and editorial curation metadata.';
     displayName: 'Curated Briefing';
     icon: {
       type: 'blueprint';
@@ -157,13 +162,12 @@ export interface CuratedBriefing extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ledgerEntries: $ObjectMetadata.Link<LedgerEntry, true>;
       publishedBriefings: $ObjectMetadata.Link<PublishedBriefing, true>;
       rawIngest: $ObjectMetadata.Link<RawIngest, false>;
     };
@@ -174,9 +178,9 @@ export interface CuratedBriefing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BriefingDate'
+       *   display name: 'CanonicalTargetId'
        */
-      briefingDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,6 +193,12 @@ export interface CuratedBriefing extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CuratedAt'
+       */
+      curatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,27 +226,27 @@ export interface CuratedBriefing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvenanceDid'
+       *   display name: 'ProvenanceDigest'
        */
-      provenanceDid: $PropertyDef<'string', 'nullable', 'single'>;
+      provenanceDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SummaryText'
        */
       summaryText: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'Title'
-       */
-      title: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

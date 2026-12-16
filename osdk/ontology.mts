@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kouhou under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,23 @@ export const objSourceRegistry = defineObject({
   apiName: "SourceRegistry",
   displayName: "Source Registry",
   pluralDisplayName: "Source Registrys",
-  description: "A registered public-sector or public-interest information source from which briefings are ingested.",
+  description: "Registered public-sector or public-interest information source with fetch configuration and trust posture.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceName: str(),
     sourceUrl: str(),
     sourceType: str(),
-    countryCode: str(),
-    isActive: bool(),
-    lastVerifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    trustLevel: str(),
+    registeredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,21 +154,23 @@ export const objRawIngest = defineObject({
   apiName: "RawIngest",
   displayName: "Raw Ingest",
   pluralDisplayName: "Raw Ingests",
-  description: "A raw, unprocessed document fetched from a registered source, preserving original structure and provenance.",
+  description: "Immutable snapshot of a fetched document from a registered source, preserving original payload and digest.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    ingestDate: ts(),
-    sourcePath: str(),
-    contentHash: str(),
-    byteSize: int(),
-    isProcessed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    contentDigest: str(),
+    fetchedAt: ts(),
+    byteCount: int(),
+    isAdmitted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,46 +180,23 @@ export const objCuratedBriefing = defineObject({
   apiName: "CuratedBriefing",
   displayName: "Curated Briefing",
   pluralDisplayName: "Curated Briefings",
-  description: "A faithful summary of ingested public-sector information with full provenance tracking.",
+  description: "Faithful summary of ingested content with provenance annotations and editorial curation metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    briefingDate: ts(),
-    title: str(),
     summaryText: str(),
-    provenanceDid: str(),
+    provenanceDigest: str(),
+    curatedAt: ts(),
     confidenceScore: dbl(),
-    isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objLedgerEntry = defineObject({
-  apiName: "LedgerEntry",
-  displayName: "Ledger Entry",
-  pluralDisplayName: "Ledger Entrys",
-  description: "An immutable, append-only record in the RAD identity journal tracking curation and publication events.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    entryDate: ts(),
-    eventType: str(),
-    actorDid: str(),
-    signatureHash: str(),
-    journalPath: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,28 +206,56 @@ export const objPublishedBriefing = defineObject({
   apiName: "PublishedBriefing",
   displayName: "Published Briefing",
   pluralDisplayName: "Published Briefings",
-  description: "A briefing that has been published to the social platform app-aozora in the collection com.etzhayyim.apps.kouhou.publicBriefing.",
+  description: "Final published social briefing record with DID identity and distribution metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    publicationDate: ts(),
+    didIdentifier: str(),
+    publishedAt: ts(),
     collectionId: str(),
-    platformUrl: str(),
-    viewCount: int(),
-    isArchived: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isPublic: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSourceRegistryProvidesRawIngest = defineLink({
-  apiName: "sourceRegistryProvidesRawIngest",
+export const objLedgerEntry = defineObject({
+  apiName: "LedgerEntry",
+  displayName: "Ledger Entry",
+  pluralDisplayName: "Ledger Entrys",
+  description: "Immutable audit trail entry recording state transitions and governance decisions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    actionType: str(),
+    recordedAt: ts(),
+    digestChain: str(),
+    isImmutable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkSourceRegistryHasRawIngest = defineLink({
+  apiName: "sourceRegistryHasRawIngest",
   one: {
     object: objSourceRegistry,
     metadata: {
@@ -248,29 +300,6 @@ export const linkRawIngestYieldsCuratedBriefing = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCuratedBriefingGeneratesLedgerEntry = defineLink({
-  apiName: "curatedBriefingGeneratesLedgerEntry",
-  one: {
-    object: objCuratedBriefing,
-    metadata: {
-      apiName: "ledgerEntries",
-      displayName: "ledgerEntries",
-      pluralDisplayName: "ledgerEntries",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objLedgerEntry,
-    metadata: {
-      apiName: "curatedBriefing",
-      displayName: "curatedBriefing",
-      pluralDisplayName: "curatedBriefing",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
 export const linkCuratedBriefingBecomesPublishedBriefing = defineLink({
   apiName: "curatedBriefingBecomesPublishedBriefing",
   one: {
@@ -294,8 +323,31 @@ export const linkCuratedBriefingBecomesPublishedBriefing = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkLedgerEntryAuthoredBySourceRegistry = defineLink({
-  apiName: "ledgerEntryAuthoredBySourceRegistry",
+export const linkPublishedBriefingRecordedInLedger = defineLink({
+  apiName: "publishedBriefingRecordedInLedger",
+  one: {
+    object: objPublishedBriefing,
+    metadata: {
+      apiName: "ledgerEntries",
+      displayName: "ledgerEntries",
+      pluralDisplayName: "ledgerEntries",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objLedgerEntry,
+    metadata: {
+      apiName: "publishedBriefing",
+      displayName: "publishedBriefing",
+      pluralDisplayName: "publishedBriefing",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSourceRegistryAuditedByLedger = defineLink({
+  apiName: "sourceRegistryAuditedByLedger",
   one: {
     object: objSourceRegistry,
     metadata: {
@@ -317,17 +369,63 @@ export const linkLedgerEntryAuthoredBySourceRegistry = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kouhouPublicBriefingToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kouhouPublicBriefingGovernedRecords",
+      displayName: "kouhouPublicBriefingGovernedRecords",
+      pluralDisplayName: "kouhouPublicBriefingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSourceRegistry,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kouhouPublicBriefingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kouhouPublicBriefingDomainItems",
+      displayName: "kouhouPublicBriefingDomainItems",
+      pluralDisplayName: "kouhouPublicBriefingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objSourceRegistry,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterSource = defineCreateObjectAction({
   objectType: objSourceRegistry,
   apiName: "register-source",
   displayName: "Register Source",
-  description: "Register a new public-sector or public-interest information source for ingestion.",
+  description: "Register a new public-sector or public-interest information source with trust classification and egress posture.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceName: reqStr(),
     sourceUrl: reqStr(),
     sourceType: reqStr(),
+    trustLevel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -340,13 +438,13 @@ export const actionIngestRawDocument = defineCreateObjectAction({
   objectType: objRawIngest,
   apiName: "ingest-raw-document",
   displayName: "Ingest Raw Document",
-  description: "Fetch and store a raw document from a registered source, computing content hash for integrity.",
+  description: "Fetch and store an immutable snapshot from a registered source, computing content digest and byte count.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    ingestDate: reqTs(),
-    sourcePath: reqStr(),
-    contentHash: reqStr(),
+    contentDigest: reqStr(),
+    fetchedAt: reqTs(),
+    byteCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -359,13 +457,13 @@ export const actionCurateBriefing = defineCreateObjectAction({
   objectType: objCuratedBriefing,
   apiName: "curate-briefing",
   displayName: "Curate Briefing",
-  description: "Produce a faithful summary from raw ingested content with full provenance and confidence scoring.",
+  description: "Produce a faithful summary from raw ingest with provenance digest and editorial confidence scoring.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    briefingDate: reqTs(),
-    title: reqStr(),
     summaryText: reqStr(),
+    provenanceDigest: reqStr(),
+    curatedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -378,13 +476,13 @@ export const actionPublishBriefing = defineCreateObjectAction({
   objectType: objPublishedBriefing,
   apiName: "publish-briefing",
   displayName: "Publish Briefing",
-  description: "Publish a curated briefing to the social platform collection com.etzhayyim.apps.kouhou.publicBriefing.",
+  description: "Publish a curated briefing to the target collection with DID identity binding and distribution metadata.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    publicationDate: reqTs(),
+    didIdentifier: reqStr(),
+    publishedAt: reqTs(),
     collectionId: reqStr(),
-    platformUrl: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -397,13 +495,13 @@ export const actionRecordLedgerEntry = defineCreateObjectAction({
   objectType: objLedgerEntry,
   apiName: "record-ledger-entry",
   displayName: "Record Ledger Entry",
-  description: "Append an immutable event record to the RAD identity journal for audit and provenance tracking.",
+  description: "Append an immutable audit trail entry with digest chain linking to the previous entry.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    entryDate: reqTs(),
-    eventType: reqStr(),
-    actorDid: reqStr(),
+    actionType: reqStr(),
+    recordedAt: reqTs(),
+    digestChain: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

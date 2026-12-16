@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordLedgerEntry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorDid: {
-      displayName: 'ActorDid';
+    actionType: {
+      displayName: 'ActionType';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -22,6 +28,12 @@ export namespace recordLedgerEntry {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    digestChain: {
+      displayName: 'DigestChain';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -31,18 +43,6 @@ export namespace recordLedgerEntry {
     };
     entityId: {
       displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    entryDate: {
-      displayName: 'EntryDate';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    eventType: {
-      displayName: 'EventType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,14 +59,26 @@ export namespace recordLedgerEntry {
       nullable: false;
       type: 'string';
     };
-    journalPath: {
-      displayName: 'JournalPath';
+    isImmutable: {
+      displayName: 'IsImmutable';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    signatureHash: {
-      displayName: 'SignatureHash';
+    recordedAt: {
+      displayName: 'RecordedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,28 +98,32 @@ export namespace recordLedgerEntry {
   };
 
   /**
-   * Append an immutable event record to the RAD identity journal for audit and provenance tracking.
+   * Append an immutable audit trail entry with digest chain linking to the previous entry.
    */
   export interface Params {
-    readonly actorDid: ActionParam.PrimitiveType<'string'>;
+    readonly actionType: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly digestChain: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entryDate: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly eventType: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly journalPath?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isImmutable?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly signatureHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly recordedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace recordLedgerEntry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Append an immutable event record to the RAD identity journal for audit and provenance tracking.
+     * Append an immutable audit trail entry with digest chain linking to the previous entry.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordLedgerEntry.Params,
@@ -132,29 +148,31 @@ export namespace recordLedgerEntry {
 }
 
 /**
- * Append an immutable event record to the RAD identity journal for audit and provenance tracking.
+ * Append an immutable audit trail entry with digest chain linking to the previous entry.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} actorDid
+ * @param {ActionParam.PrimitiveType<"string">} actionType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} digestChain
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"timestamp">} entryDate
- * @param {ActionParam.PrimitiveType<"string">} eventType
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [journalPath]
- * @param {ActionParam.PrimitiveType<"string">} [signatureHash]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isImmutable]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} recordedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordLedgerEntry extends ActionDefinition<recordLedgerEntry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordLedgerEntry';
-    description: 'Append an immutable event record to the RAD identity journal for audit and provenance tracking.';
+    description: 'Append an immutable audit trail entry with digest chain linking to the previous entry.';
     displayName: 'Record Ledger Entry';
     modifiedEntities: {
       LedgerEntry: {

@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CuratedBriefing } from './CuratedBriefing.js';
+import type { LedgerEntry } from './LedgerEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +18,33 @@ import type {
 
 export namespace PublishedBriefing {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'collectionId'
     | 'createdAt'
+    | 'didIdentifier'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isArchived'
-    | 'platformUrl'
-    | 'publicationDate'
+    | 'isPublic'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'viewCount';
+    | 'validationDigest';
 
   export interface Links {
     readonly curatedBriefing: $SingleLinkAccessor<CuratedBriefing>;
+    readonly ledgerEntries: LedgerEntry.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,6 +57,12 @@ export namespace PublishedBriefing {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DidIdentifier'
+     */
+    readonly didIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,21 +90,27 @@ export namespace PublishedBriefing {
     /**
      *   property status: active
      *
-     *   display name: 'IsArchived'
+     *   display name: 'IsPublic'
      */
-    readonly isArchived: $PropType['boolean'] | undefined;
+    readonly isPublic: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlatformUrl'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly platformUrl: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationDate'
+     *   display name: 'PublishedAt'
      */
-    readonly publicationDate: $PropType['timestamp'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +123,6 @@ export namespace PublishedBriefing {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ViewCount'
-     */
-    readonly viewCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +153,7 @@ export interface PublishedBriefing extends $ObjectTypeDefinition {
     strictProps: PublishedBriefing.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PublishedBriefing';
-    description: 'A briefing that has been published to the social platform app-aozora in the collection com.etzhayyim.apps.kouhou.publicBriefing.';
+    description: 'Final published social briefing record with DID identity and distribution metadata.';
     displayName: 'Published Briefing';
     icon: {
       type: 'blueprint';
@@ -146,18 +162,25 @@ export interface PublishedBriefing extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       curatedBriefing: $ObjectMetadata.Link<CuratedBriefing, false>;
+      ledgerEntries: $ObjectMetadata.Link<LedgerEntry, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,6 +193,12 @@ export interface PublishedBriefing extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DidIdentifier'
+       */
+      didIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,21 +226,27 @@ export interface PublishedBriefing extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsArchived'
+       *   display name: 'IsPublic'
        */
-      isArchived: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublic: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlatformUrl'
+       *   display name: 'OntologyVerificationState'
        */
-      platformUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationDate'
+       *   display name: 'PublishedAt'
        */
-      publicationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +259,6 @@ export interface PublishedBriefing extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ViewCount'
-       */
-      viewCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.PublishedBriefing';
     status: 'ACTIVE';

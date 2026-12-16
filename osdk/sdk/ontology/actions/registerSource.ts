@@ -11,8 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerSource {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    countryCode: {
-      displayName: 'CountryCode';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -47,22 +47,22 @@ export namespace registerSource {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    lastVerifiedAt: {
-      displayName: 'LastVerifiedAt';
+    registeredAt: {
+      displayName: 'RegisteredAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    sourceName: {
-      displayName: 'SourceName';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     sourceType: {
@@ -73,6 +73,12 @@ export namespace registerSource {
     };
     sourceUrl: {
       displayName: 'SourceUrl';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    trustLevel: {
+      displayName: 'TrustLevel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,10 +98,10 @@ export namespace registerSource {
   };
 
   /**
-   * Register a new public-sector or public-interest information source for ingestion.
+   * Register a new public-sector or public-interest information source with trust classification and egress posture.
    */
   export interface Params {
-    readonly countryCode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,15 +113,17 @@ export namespace registerSource {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastVerifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly sourceName: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceType: ActionParam.PrimitiveType<'string'>;
 
     readonly sourceUrl: ActionParam.PrimitiveType<'string'>;
+
+    readonly trustLevel: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace registerSource {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new public-sector or public-interest information source for ingestion.
+     * Register a new public-sector or public-interest information source with trust classification and egress posture.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerSource.Params,
@@ -140,30 +148,31 @@ export namespace registerSource {
 }
 
 /**
- * Register a new public-sector or public-interest information source for ingestion.
+ * Register a new public-sector or public-interest information source with trust classification and egress posture.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [countryCode]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedAt]
- * @param {ActionParam.PrimitiveType<"string">} sourceName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceType
  * @param {ActionParam.PrimitiveType<"string">} sourceUrl
+ * @param {ActionParam.PrimitiveType<"string">} trustLevel
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerSource extends ActionDefinition<registerSource.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerSource';
-    description: 'Register a new public-sector or public-interest information source for ingestion.';
+    description: 'Register a new public-sector or public-interest information source with trust classification and egress posture.';
     displayName: 'Register Source';
     modifiedEntities: {
       SourceRegistry: {
